@@ -1,0 +1,260 @@
+[
+  {
+    "id": "01",
+    "title": "IC时序",
+    "short_title": "IC时序",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "01_ic_series.html"
+      }
+    ],
+    "controls": [],
+    "file_name": "01_IC时序.html"
+  },
+  {
+    "id": "02",
+    "title": "分段平均IC",
+    "short_title": "分段平均IC",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "02_segmented_ic.html"
+      }
+    ],
+    "controls": [],
+    "file_name": "02_分段平均IC.html"
+  },
+  {
+    "id": "03",
+    "title": "分组收益与单调性",
+    "short_title": "分组收益",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "03_layered_backtest.html",
+        "sample": "sample1",
+        "weight": "equal"
+      },
+      {
+        "key": "03_layered_backtest_sample2.html",
+        "sample": "sample2",
+        "weight": "equal"
+      },
+      {
+        "key": "03_layered_backtest_sample3.html",
+        "sample": "sample3",
+        "weight": "equal"
+      },
+      {
+        "key": "03_layered_backtest_oos.html",
+        "sample": "oos",
+        "weight": "equal"
+      },
+      {
+        "key": "03_layered_backtest_mv.html",
+        "sample": "sample1",
+        "weight": "mv"
+      },
+      {
+        "key": "03_layered_backtest_mv_sample2.html",
+        "sample": "sample2",
+        "weight": "mv"
+      },
+      {
+        "key": "03_layered_backtest_mv_sample3.html",
+        "sample": "sample3",
+        "weight": "mv"
+      },
+      {
+        "key": "03_layered_backtest_mv_oos.html",
+        "sample": "oos",
+        "weight": "mv"
+      }
+    ],
+    "controls": [
+      {
+        "key": "weight",
+        "label": "赋权方式",
+        "options": [
+          {
+            "value": "equal",
+            "label": "等权"
+          },
+          {
+            "value": "mv",
+            "label": "自由流通市值加权"
+          }
+        ]
+      },
+      {
+        "key": "sample",
+        "label": "样本期",
+        "options": [
+          {
+            "value": "sample1",
+            "label": "样本1 · 2005–2009"
+          },
+          {
+            "value": "sample2",
+            "label": "样本2 · 2010–2018"
+          },
+          {
+            "value": "sample3",
+            "label": "样本3 · 2019–2024.08"
+          },
+          {
+            "value": "oos",
+            "label": "样本外 · 2024.09–2026.08"
+          }
+        ]
+      }
+    ],
+    "file_name": "03_分组收益与单调性.html"
+  },
+  {
+    "id": "04",
+    "title": "因子衰减",
+    "short_title": "因子衰减",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "04_factor_decay.html",
+        "sample": "sample1"
+      },
+      {
+        "key": "04_factor_decay_sample2.html",
+        "sample": "sample2"
+      },
+      {
+        "key": "04_factor_decay_sample3.html",
+        "sample": "sample3"
+      },
+      {
+        "key": "04_factor_decay_oos.html",
+        "sample": "oos"
+      }
+    ],
+    "controls": [
+      {
+        "key": "sample",
+        "label": "样本期",
+        "options": [
+          {
+            "value": "sample1",
+            "label": "样本1 · 2005–2009"
+          },
+          {
+            "value": "sample2",
+            "label": "样本2 · 2010–2018"
+          },
+          {
+            "value": "sample3",
+            "label": "样本3 · 2019–2024.08"
+          },
+          {
+            "value": "oos",
+            "label": "样本外 · 2024.09–2026.08"
+          }
+        ]
+      }
+    ],
+    "file_name": "04_因子衰减.html"
+  },
+  {
+    "id": "05",
+    "title": "月度单边换手率",
+    "short_title": "月度换手",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "05_turnover_monthly.html"
+      }
+    ],
+    "controls": [],
+    "file_name": "05_月度单边换手率.html"
+  },
+  {
+    "id": "06",
+    "title": "相关性矩阵",
+    "short_title": "相关性矩阵",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "06_correlation_matrix.html"
+      }
+    ],
+    "controls": [],
+    "file_name": "06_相关性矩阵.html"
+  },
+  {
+    "id": "07",
+    "title": "分段净值",
+    "short_title": "分段净值",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "07_segmented_nav.html",
+        "weight": "equal"
+      },
+      {
+        "key": "07_segmented_nav_mv.html",
+        "weight": "mv"
+      }
+    ],
+    "controls": [
+      {
+        "key": "weight",
+        "label": "赋权方式",
+        "options": [
+          {
+            "value": "equal",
+            "label": "等权"
+          },
+          {
+            "value": "mv",
+            "label": "自由流通市值加权"
+          }
+        ]
+      }
+    ],
+    "file_name": "07_分段净值.html"
+  },
+  {
+    "id": "08",
+    "title": "G5三种赋权方式对照",
+    "short_title": "三种赋权",
+    "status": "",
+    "status_class": "",
+    "description": "",
+    "note": "",
+    "variants": [
+      {
+        "key": "08_q5_weight_comparison.html"
+      }
+    ],
+    "controls": [],
+    "file_name": "08_G5三种赋权方式对照.html"
+  }
+]

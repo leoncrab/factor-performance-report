@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>因子衰减曲线</title><style>body{margin:0;background:white;font:14px Arial,"PingFang SC",sans-serif;color:#29394b}main{max-width:1450px;margin:12px auto;padding:12px 24px}header{height:40px}button{padding:8px 18px;color:#1f77b4;background:#edf5fc;border:1px solid #bdd2e6;border-radius:5px;cursor:pointer}svg{width:100%;display:block;touch-action:pan-y}</style><main><header><button id="toggle" aria-expanded="false">扩展至60日</button></header><svg id="chart" viewBox="0 0 1230 500" tabindex="0" role="img" aria-label="因子衰减曲线，支持逐日游标查询"></svg></main><script id="data" type="application/json">{"source":"运行时从输入文件填充","direction":1,"points":[]}</script><script>/* No external dependencies. ic_values must be consecutive daily cross-sectional Rank IC. */
+function assess(input){
+ const points=input.points.map(p=>({...p})).sort((a,b)=>a.horizon-b.horizon);
+ if(!points.length||new Set(points.map(p=>p.horizon)).size!==points.length)throw Error('期限为空或重复');
+ for(const p of points){
+  if(p.ic_values)throw Error('逐日IC须由统一Python统计函数处理');
+  if(!Number.isInteger(p.horizon)||p.horizon<1||p.horizon>60||!Number.isFinite(p.ic_mean)||Math.abs(p.ic_mean)>1)throw Error('期限或平均IC无效');
+ }
+ return {points,peak:points.find(p=>p.horizon===1)||points[0],half:input.workflow_half_life??null,failure:null,direction:input.direction===-1?-1:1};
+}
+function normalTail(z){const t=1/(1+.2316419*z);return Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));}
+if(typeof module!=='undefined')module.exports={assess};
+if(typeof document!=='undefined'){
+const input=JSON.parse(document.getElementById('data').textContent),model=assess(input),P=model.points,svg=document.getElementById('chart'),ns='http://www.w3.org/2000/svg';let maxDay=30,x,y,overlay;
+const failure=P.find(p=>p.horizon>model.peak.horizon&&Number.isFinite(p.low)&&p.low<=0&&p.high>=0);
+function el(tag,a,txt,parent=svg){const n=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(a))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;parent.append(n);return n;}
+function render(){
+svg.replaceChildren();const lo=Math.min(0,...P.map(p=>p.low??p.ic_mean)),hi=Math.max(.01,...P.map(p=>p.high??p.ic_mean));const ylo=Math.floor(lo*100)/100,yhi=Math.ceil(hi*110)/100;
+x=h=>85+(h-1)/(maxDay-1)*1060;y=v=>455-(v-ylo)/(yhi-ylo)*370;
+el('text',{x:615,y:35,'text-anchor':'middle','font-size':24,'font-weight':600},'因子衰减曲线');
+for(let v=ylo;v<=yhi+1e-9;v+=.01){el('line',{x1:85,x2:1145,y1:y(v),y2:y(v),stroke:'#e3e5e8'});el('text',{x:73,y:y(v)+4,'text-anchor':'end','font-size':13},v.toFixed(4));}
+for(const h of [1,5,10,15,20,25,30,40,50,60].filter(h=>h<=maxDay)){el('line',{x1:x(h),x2:x(h),y1:85,y2:455,stroke:'#edf0f4'});el('text',{x:x(h),y:479,'text-anchor':'middle','font-size':13},String(h));}
+el('text',{x:24,y:270,transform:'rotate(-90 24 270)','text-anchor':'middle','font-size':16},'平均IC');
+el('line',{x1:85,x2:1145,y1:y(0),y2:y(0),stroke:'#929ba7','stroke-width':1.2});
+const defs=el('defs',{}),clip=el('clipPath',{id:'clip'},undefined,defs);el('rect',{x:85,y:85,width:1060,height:370},undefined,clip);
+for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(Number.isFinite(a.low)&&Number.isFinite(b.low))el('polygon',{points:`${x(a.horizon)},${y(a.low)} ${x(a.horizon)},${y(a.high)} ${x(b.horizon)},${y(b.high)} ${x(b.horizon)},${y(b.low)}`,fill:'#1F77B4',opacity:.15,'clip-path':'url(#clip)'});}
+el('path',{d:P.map((p,i)=>(i?'L':'M')+x(p.horizon)+' '+y(p.ic_mean)).join(' '),fill:'none',stroke:'#1F77B4','stroke-width':2.4,'clip-path':'url(#clip)'});
+for(const p of P.filter(p=>p.horizon<=maxDay))el('circle',{cx:x(p.horizon),cy:y(p.ic_mean),r:4,fill:'#1F77B4'});
+function mark(h,v,label){if(h<1||h>maxDay)return;el('line',{x1:x(h),x2:x(h),y1:y(v),y2:y(0),stroke:'#D62728','stroke-dasharray':'5 4'});el('line',{x1:85,x2:x(h),y1:y(v),y2:y(v),stroke:'#D62728','stroke-dasharray':'5 4'});const dot=el('circle',{cx:x(h),cy:y(v),r:5.5,fill:'#D62728'});el('title',{},label, dot);el('text',{x:x(h)+9,y:y(v)-12,fill:'#D62728','font-size':12},label);}
+if(model.half!==null)mark(model.half,model.peak.ic_mean/2,`半值点 ${model.half.toFixed(1)}日`);
+if(failure)mark(failure.horizon,failure.ic_mean,`95% CI触零点 ${failure.horizon}日`);
+overlay=el('g',{id:'cursor','pointer-events':'none'});document.getElementById('toggle').textContent=maxDay===30?'扩展至60日':'收起至30日';document.getElementById('toggle').setAttribute('aria-expanded',String(maxDay===60));}
+function select(h){h=Math.max(1,Math.min(maxDay,Math.round(h)));let p=P.find(p=>p.horizon===h),estimated=false;if(!p){const a=P.filter(p=>p.horizon<h).at(-1),b=P.find(p=>p.horizon>h);if(!a||!b)return;p={horizon:h,ic_mean:a.ic_mean+(b.ic_mean-a.ic_mean)*(h-a.horizon)/(b.horizon-a.horizon)};estimated=true;}
+overlay.replaceChildren();const xx=x(h),yy=y(p.ic_mean);el('line',{x1:xx,x2:xx,y1:85,y2:455,stroke:'#506680','stroke-dasharray':'4 3'},undefined,overlay);el('line',{x1:85,x2:1145,y1:yy,y2:yy,stroke:'#506680','stroke-dasharray':'4 3'},undefined,overlay);el('circle',{cx:xx,cy:yy,r:4,fill:'#1F77B4',stroke:'white'},undefined,overlay);
+const tx=Math.max(90,Math.min(930,xx+12)),ty=Math.max(90,Math.min(415,yy-42));el('rect',{x:tx,y:ty,width:208,height:32,rx:4,fill:'#344d69'},undefined,overlay);el('text',{x:tx+10,y:ty+21,fill:'white','font-size':13},`第${h}交易日 · ${p.ic_mean.toFixed(4)}`,overlay);svg.dataset.selected=String(h);}
+svg.addEventListener('pointermove',e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());if(q.x<85||q.x>1145||q.y<85||q.y>455)return;select(1+(q.x-85)/1060*(maxDay-1));});svg.addEventListener('pointerleave',()=>overlay.replaceChildren());
+svg.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(Number(svg.dataset.selected||1)+(e.key==='ArrowRight'?1:-1));}});
+document.getElementById('toggle').onclick=()=>{maxDay=maxDay===30?60:30;render();};render();}
+</script></html>
