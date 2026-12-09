@@ -6,6 +6,10 @@
 
 上图来自仓库的可复现示例。五根柱对应从低分到高分的五组账户，虚线标出模拟基准，ρ 衡量组号与分组年化收益的秩相关。演示使用 40 只虚构证券，所有价格、交易和统计均从固定随机种子生成。
 
+## 直接浏览报告
+
+[下载示例报告 ZIP](https://github.com/leoncrab/factor-performance-report/releases/latest/download/factor-performance-report-demo.zip)，解压后在浏览器打开 `主报告.html`。查看成品无需安装 Python 或 Node.js。
+
 ## 第一次运行
 
 在仓库根目录使用 Python 3.13、Node.js 24 和 npm。PNG 导出需要系统中文字体，Linux 可安装 `fonts-noto-cjk`。首次安装依赖需要联网，示例计算与报告浏览均可离线完成。
